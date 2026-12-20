@@ -5,6 +5,12 @@
 
 Find It! is a campus lost-and-found platform designed to help students report missing belongings, discover found items and reconnect belongings with their owners.
 
+
+## 📸 Homepage Preview
+
+![Find It! Homepage](screenshots/homepage.png)
+
+
 ## ✨ Features
 
 - Report lost belongings.
