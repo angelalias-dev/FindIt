@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+
+{% block title %}Submit a Possible Match | Find It!{% endblock %}
+
+{% block content %}
+
+<section class="form-page">
+
+    <div class="form-heading">
+        <span class="small-label">A POSSIBLE CONNECTION</span>
+        <h1>Could this be <span>the one?</span></h1>
+        <p>Tell us why you think this item might belong to you or someone you know.</p>
+    </div>
+
+    <div class="claim-item-summary">
+        <span>ITEM IN QUESTION</span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.item_type|capitalize }} report</p>
+    </div>
+
+    <form method="POST" class="main-form">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="claimant_name">Your name *</label>
+            <input type="text" id="claimant_name" name="claimant_name"
+                   maxlength="100" required
+                   placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+            <label for="claimant_contact">Email or phone number *</label>
+            <input type="text" id="claimant_contact" name="claimant_contact"
+                   maxlength="150" required
+                   placeholder="How can the admin contact you?">
+        </div>
+
+        <div class="form-group">
+            <label for="claim_details">Why do you think this is a match? *</label>
+            <textarea id="claim_details" name="claim_details"
+                      rows="5" maxlength="1000" required
+                      placeholder="Describe identifying details only the owner would know..."></textarea>
+        </div>
+
+        <div class="privacy-note">
+            🔒 Your details are private and will only be available to the administrator.
+        </div>
+
+        <button type="submit" class="primary-button form-submit">
+            Submit possible match ↗
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

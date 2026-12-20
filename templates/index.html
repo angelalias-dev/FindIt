@@ -1,0 +1,224 @@
+
+{% extends "base.html" %}
+
+{% block title %}Find It! | Every lost thing has a story{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-decoration decor-star">✳</div>
+    <div class="hero-decoration decor-question">?</div>
+    <div class="hero-decoration decor-sparkle">✦</div>
+
+    <div class="hero-content">
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            THE CAMPUS LOST & FOUND CLUB
+        </div>
+
+        <h1>
+            Something<br>
+            missing?<br>
+            <span>Let's crack<br class="mobile-break"> the case.</span>
+        </h1>
+
+        <p class="hero-description">
+            Keys, bottles, books, headphones...
+            Whatever went missing, there's a chance
+            someone here has found it.
+        </p>
+
+        <a href="{{ url_for('browse_items') }}" class="primary-button">
+            Start exploring <span>↗</span>
+        </a>
+
+        <div class="hero-note">
+            <span>✎</span> Every lost thing has a story.
+        </div>
+    </div>
+
+    <div class="hero-art">
+        <div class="art-circle"></div>
+
+        <div class="floating-object object-key">🔑</div>
+        <div class="floating-object object-bottle">🧴</div>
+        <div class="floating-object object-book">📓</div>
+        <div class="floating-object object-headphones">🎧</div>
+
+        <div class="magnifier">
+            <div class="magnifier-glass">
+                <span>?</span>
+            </div>
+            <div class="magnifier-handle"></div>
+        </div>
+
+        <div class="art-sticker sticker-top">LOST?!</div>
+        <div class="art-sticker sticker-bottom">FOUND IT!</div>
+
+        <div class="dotted-path"></div>
+    </div>
+
+    <div class="hero-bottom-note">
+        <span>↓</span> YOUR CAMPUS MYSTERY STARTS HERE
+    </div>
+
+</section>
+
+
+<section class="action-section">
+
+    <div class="section-heading">
+        <span class="small-label">WHAT'S YOUR STORY?</span>
+        <h2>Two sides of every mystery.</h2>
+        <p>Choose your mission. We'll help with the rest.</p>
+    </div>
+
+    <div class="action-grid">
+
+        <a href="{{ url_for('report_item', item_type='lost') }}"
+           class="action-card lost-card">
+
+            <div class="card-top">
+                <span class="card-number">01 / LOST</span>
+                <span class="card-arrow">↗</span>
+            </div>
+
+            <div class="action-illustration">🕵️</div>
+
+            <h3>I LOST IT!</h3>
+
+            <p>
+                Something disappeared? Tell us what you're looking for.
+                Your missing item might be waiting here.
+            </p>
+
+            <span class="card-link">Report a missing item →</span>
+
+        </a>
+
+
+        <a href="{{ url_for('report_item', item_type='found') }}"
+           class="action-card found-card">
+
+            <div class="card-top">
+                <span class="card-number">02 / FOUND</span>
+                <span class="card-arrow">↗</span>
+            </div>
+
+            <div class="action-illustration">🧭</div>
+
+            <h3>I FOUND IT!</h3>
+
+            <p>
+                Found something that isn't yours?
+                Help it find its way back to the right person.
+            </p>
+
+            <span class="card-link">Report a found item →</span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<section class="stats-section">
+
+    <div class="stats-intro">
+        <span class="small-label">THE CAMPUS CASE FILES</span>
+        <h2>Every clue counts.</h2>
+    </div>
+
+    <div class="stat-box">
+        <span class="stat-icon">🔍</span>
+        <strong>{{ lost_count }}</strong>
+        <span>Lost reports</span>
+    </div>
+
+    <div class="stat-box">
+        <span class="stat-icon">🎁</span>
+        <strong>{{ found_count }}</strong>
+        <span>Found reports</span>
+    </div>
+
+</section>
+
+
+<section class="recent-section">
+
+    <div class="recent-heading">
+        <div>
+            <span class="small-label">FRESH CLUES</span>
+            <h2>Recently spotted.</h2>
+        </div>
+
+        <a href="{{ url_for('browse_items') }}" class="text-link">
+            View all clues ↗
+        </a>
+    </div>
+
+    {% if recent_items %}
+
+        <div class="item-grid">
+
+            {% for item in recent_items %}
+
+                <a href="{{ url_for('item_detail', item_id=item.id) }}"
+                   class="item-card">
+
+                    <div class="item-image">
+                        {% if item.image_filename %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}"
+                                 alt="{{ item.title }}">
+                        {% else %}
+                            <span>📦</span>
+                        {% endif %}
+
+                        <span class="item-tag {{ item.item_type }}">
+                            {{ item.item_type }}
+                        </span>
+                    </div>
+
+                    <div class="item-card-content">
+                        <span class="item-category">{{ item.category }}</span>
+                        <h3>{{ item.title }}</h3>
+                        <p>📍 {{ item.location }}</p>
+                        <span class="item-date">{{ item.item_date }}</span>
+                    </div>
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>🗂️</span>
+            <h3>The board is waiting for its first clues.</h3>
+            <p>Be the first to report something lost or found!</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<section class="closing-banner">
+    <div>
+        <span class="small-label">A LITTLE CAMPUS KINDNESS</span>
+        <h2>One person's lost<br>is another's found.</h2>
+        <p>Let's bring the two together.</p>
+    </div>
+
+    <a href="{{ url_for('browse_items') }}" class="light-button">
+        Explore the board ↗
+    </a>
+
+    <span class="closing-doodle">✳</span>
+</section>
+
+{% endblock %}

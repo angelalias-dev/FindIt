@@ -1,0 +1,241 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin | Find It!{% endblock %}
+
+{% block content %}
+
+{% if admin_logged_in %}
+
+<section class="admin-page">
+
+    <div class="admin-heading">
+        <div>
+            <span class="small-label">BEHIND THE SCENES</span>
+            <h1>The case <span>control room.</span></h1>
+            <p>Review reports and help reunite items with their owners.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin_logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="outline-button">Log out ↗</button>
+        </form>
+    </div>
+
+
+    <div class="admin-section">
+
+        <div class="admin-section-heading">
+            <h2>Item reports</h2>
+            <span>{{ items|length }} total</span>
+        </div>
+
+        {% if items %}
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Type</th>
+                            <th>Reporter</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in items %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ item.title }}</strong>
+                                <small>{{ item.category }}</small>
+                            </td>
+
+                            <td>{{ item.item_type }}</td>
+                            <td>{{ item.reporter_name }}</td>
+                            <td>{{ item.reporter_contact }}</td>
+
+                            <td>
+                                <span class="status-pill {{ item.status }}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="admin-actions">
+
+                                    {% if item.status == 'pending' %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_item_status', item_id=item.id, action='approve') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="small-action approve" type="submit">Approve</button>
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_item_status', item_id=item.id, action='reject') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="small-action reject" type="submit">Reject</button>
+                                    </form>
+
+                                    {% elif item.status == 'approved' %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_item_status', item_id=item.id, action='resolve') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="small-action approve" type="submit">Resolve</button>
+                                    </form>
+
+                                    {% else %}
+                                        <span class="muted-text">No action</span>
+                                    {% endif %}
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+            <div class="empty-state">
+                <span>📁</span>
+                <h3>No reports yet.</h3>
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <div class="admin-section">
+
+        <div class="admin-section-heading">
+            <h2>Possible matches & claims</h2>
+            <span>{{ claims|length }} total</span>
+        </div>
+
+        {% if claims %}
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Claimant</th>
+                            <th>Contact</th>
+                            <th>Explanation</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for claim in claims %}
+
+                        <tr>
+                            <td>{{ claim.item_title }}</td>
+                            <td>{{ claim.claimant_name }}</td>
+                            <td>{{ claim.claimant_contact }}</td>
+                            <td class="claim-description">{{ claim.claim_details }}</td>
+
+                            <td>
+                                <span class="status-pill {{ claim.status }}">
+                                    {{ claim.status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if claim.status == 'pending' %}
+
+                                <div class="admin-actions">
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_claim_status', claim_id=claim.id, action='approve') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="small-action approve" type="submit">Approve</button>
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_claim_status', claim_id=claim.id, action='reject') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="small-action reject" type="submit">Reject</button>
+                                    </form>
+
+                                </div>
+
+                                {% else %}
+                                    <span class="muted-text">Reviewed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+            <div class="empty-state">
+                <span>🧩</span>
+                <h3>No possible matches yet.</h3>
+            </div>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% else %}
+
+<section class="login-page">
+
+    <div class="login-decoration">🔐</div>
+
+    <div class="login-card">
+
+        <span class="small-label">RESTRICTED AREA</span>
+        <h1>Admin <span>login.</span></h1>
+        <p>Only authorised case handlers can enter.</p>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="primary-button form-submit">
+                Enter control room ↗
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

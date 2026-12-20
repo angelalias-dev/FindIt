@@ -1,0 +1,25 @@
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database files
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded images
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db

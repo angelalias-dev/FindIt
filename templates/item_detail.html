@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} | Find It!{% endblock %}
+
+{% block content %}
+
+<section class="detail-page">
+
+    <a href="{{ url_for('browse_items') }}" class="back-link">
+        ← Back to the clue board
+    </a>
+
+    <div class="detail-card">
+
+        <div class="detail-image">
+            {% if item.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}"
+                     alt="{{ item.title }}">
+            {% else %}
+                <span>📦</span>
+            {% endif %}
+        </div>
+
+        <div class="detail-content">
+
+            <span class="item-tag {{ item.item_type }}">
+                {{ item.item_type }}
+            </span>
+
+            <span class="item-category">{{ item.category }}</span>
+
+            <h1>{{ item.title }}</h1>
+
+            <p class="detail-description">{{ item.description }}</p>
+
+            <div class="detail-info">
+                <div>
+                    <span>📍 Location</span>
+                    <strong>{{ item.location }}</strong>
+                </div>
+
+                <div>
+                    <span>📅 Date</span>
+                    <strong>{{ item.item_date }}</strong>
+                </div>
+            </div>
+
+            <div class="privacy-note">
+                🔒 Personal contact details are kept private.
+                Use the button below to submit a possible match.
+            </div>
+
+            <a href="{{ url_for('submit_claim', item_id=item.id) }}"
+               class="primary-button">
+                {% if item.item_type == 'found' %}
+                    This might be mine!
+                {% else %}
+                    I might know the owner!
+                {% endif %}
+                <span>↗</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Explore Clues | Find It!{% endblock %}
+
+{% block content %}
+
+<section class="browse-page">
+
+    <div class="browse-heading">
+        <span class="small-label">THE CAMPUS MYSTERY BOARD</span>
+        <h1>Let's find <span>that thing.</span></h1>
+        <p>Browse the clues. Your missing item could be right here.</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('browse_items') }}"
+          class="filter-panel">
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input type="text" name="search"
+                   value="{{ search }}"
+                   placeholder="Search for an item, place or clue...">
+        </div>
+
+        <select name="type">
+            <option value="">All reports</option>
+            <option value="lost" {% if selected_type == 'lost' %}selected{% endif %}>Lost items</option>
+            <option value="found" {% if selected_type == 'found' %}selected{% endif %}>Found items</option>
+        </select>
+
+        <select name="category">
+            <option value="">All categories</option>
+            {% for category in categories %}
+                <option value="{{ category.category }}"
+                    {% if selected_category == category.category %}selected{% endif %}>
+                    {{ category.category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="primary-button">Find clues ↗</button>
+
+    </form>
+
+    <div class="browse-results-heading">
+        <h2>
+            {% if selected_type %}
+                {{ selected_type|capitalize }} reports
+            {% else %}
+                All clues
+            {% endif %}
+        </h2>
+
+        <span>{{ items|length }} result(s)</span>
+    </div>
+
+    {% if items %}
+
+        <div class="item-grid">
+
+            {% for item in items %}
+
+                <a href="{{ url_for('item_detail', item_id=item.id) }}"
+                   class="item-card">
+
+                    <div class="item-image">
+
+                        {% if item.image_filename %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}"
+                                 alt="{{ item.title }}">
+                        {% else %}
+                            <span>📦</span>
+                        {% endif %}
+
+                        <span class="item-tag {{ item.item_type }}">
+                            {{ item.item_type }}
+                        </span>
+
+                    </div>
+
+                    <div class="item-card-content">
+                        <span class="item-category">{{ item.category }}</span>
+                        <h3>{{ item.title }}</h3>
+                        <p>📍 {{ item.location }}</p>
+                        <span class="item-date">{{ item.item_date }}</span>
+                    </div>
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>🔎</span>
+            <h3>No clues found!</h3>
+            <p>Try another search or change your filters.</p>
+            <a href="{{ url_for('browse_items') }}" class="text-link">
+                Clear filters ↗
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
